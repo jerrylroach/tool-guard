@@ -1,0 +1,51 @@
+{
+  "name": "tool-guard",
+  "version": "0.1.0",
+  "description": "A config-driven guardrail and audit log for Claude Code tool calls: denies risky Bash and file-write patterns with a reason the model can act on, logs every guarded call with secrets redacted, and shows counts on the status line.",
+  "license": "MIT",
+  "author": { "name": "Jerry Roche" },
+  "userConfig": {
+    "rules": {
+      "type": "string",
+      "title": "Enabled rules",
+      "description": "Comma-separated rule ids to enforce: force-push, recursive-delete, pipe-to-shell, dotfile-write.",
+      "default": "force-push,recursive-delete,pipe-to-shell,dotfile-write"
+    },
+    "allow": {
+      "type": "string",
+      "title": "Allow-list",
+      "description": "Semicolon-separated wildcard patterns (* matches anything). A flagged command segment or path that matches one is let through. Example: rm -rf /tmp/build-*;~/.cache/**",
+      "default": ""
+    },
+    "protectedPaths": {
+      "type": "string",
+      "title": "Protected paths",
+      "description": "Semicolon-separated path globs the dotfile-write rule protects (* within a folder, ** across folders, ~ is your home folder; a pattern with no leading / or ~ matches at any depth).",
+      "default": "~/.*;~/.*/**;.env;.env.*;.ssh/**;.git/hooks/**"
+    },
+    "auditFile": {
+      "type": "string",
+      "title": "Audit file",
+      "description": "Absolute path of a JSON-lines audit file. Empty means keep the log in the plugin's own store instead.",
+      "default": ""
+    },
+    "auditKey": {
+      "type": "string",
+      "title": "Audit store key",
+      "description": "Store key used when no audit file is set.",
+      "default": "audit"
+    },
+    "maxEntries": {
+      "type": "number",
+      "title": "Max audit entries",
+      "description": "Newest entries kept. In file mode the overflow is rotated into <file>.1.",
+      "default": 500
+    },
+    "statusLine": {
+      "type": "boolean",
+      "title": "Status line counts",
+      "description": "Show allowed/denied counts on the status line.",
+      "default": true
+    }
+  }
+}

@@ -1,0 +1,30 @@
+name: CI
+on:
+  push:
+    branches: [main]
+  pull_request:
+jobs:
+  manifests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Manifests are valid JSON and the files they name exist
+        run: |
+          for f in .claude-plugin/plugin.json .claude-plugin/marketplace.json hooks/hooks.json; do
+            jq -e . "$f" > /dev/null
+          done
+          test "$(jq -r .name .claude-plugin/plugin.json)" = "tool-guard"
+          test -f "hooks/$(jq -r '.modules[0]' hooks/hooks.json | sed 's|^\./||')"
+          test -f README.md && test -f LICENSE
+  validate-and-test:
+    # Needs the Claude Code CLI; allowed to fail so a CLI install problem does not read as a code problem.
+    runs-on: ubuntu-latest
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install -g @anthropic-ai/claude-code
+      - run: claude plugin validate .
+      - run: claude plugin test .

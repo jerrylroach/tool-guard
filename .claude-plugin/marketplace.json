@@ -1,0 +1,13 @@
+{
+  "name": "tool-guard",
+  "owner": {
+    "name": "Jerry Roche"
+  },
+  "plugins": [
+    {
+      "name": "tool-guard",
+      "source": "./"
+    }
+  ],
+  "description": "Claude Code plugin: a guardrail and audit log for tool calls."
+}
